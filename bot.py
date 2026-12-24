@@ -8,8 +8,9 @@ from googleapiclient.discovery import build
 import random
 from datetime import datetime, timedelta
 
-# ID таблицы Google Sheets
-SPREADSHEET_ID = '1vDV25ZU_Po5UP_fPuIS37_dnEZiyYMaAO_jr5hgHfME'
+# Токен бота и ID таблицы берутся из переменных окружения
+TELEGRAM_TOKEN = os.getenv('TELEGRAM_TOKEN')
+SPREADSHEET_ID = os.getenv('SPREADSHEET_ID')
 
 # Состояния для диалога
 GOAL, GENDER, AGE, HEIGHT, WEIGHT, ACTIVITY, ALLERGIES = range(7)
@@ -454,7 +455,9 @@ async def menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
         print(f"Ошибка в /menu: {e}")
 
 def main():
-    application = Application.builder().token("7528125111:AAGYAvNYiXIdOI0Af0XLHN41VsyRZUshzqQ").read_timeout(30).connect_timeout(30).build()
+    if not TELEGRAM_TOKEN or not SPREADSHEET_ID:
+        raise SystemExit('Задайте переменные окружения TELEGRAM_TOKEN и SPREADSHEET_ID')
+    application = Application.builder().token(TELEGRAM_TOKEN).read_timeout(30).connect_timeout(30).build()
     conv_handler = ConversationHandler(
         entry_points=[CommandHandler('start', start)],
         states={
